@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": true,
+    "rootDir": ".",
+    "jsx": "react-jsx",
+    "types": ["node"],
+    "baseUrl": ".",
+    "paths": {
+      "@billstrato/sdk": ["src/index.ts"],
+      "@billstrato/sdk/client": ["src/client.ts"],
+      "@billstrato/sdk/react": ["src/react.ts"],
+      "@billstrato/sdk/webhooks": ["src/webhooks.ts"]
+    }
+  },
+  "include": ["examples", "test"]
+}

@@ -1,0 +1,1616 @@
+[
+ {
+  "method": "POST",
+  "path": "/customers/credits",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "entitlement",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "delta",
+    "type": "bigint",
+    "required": true
+   },
+   {
+    "name": "idempotency_key_body",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/alias",
+  "fields": [
+   {
+    "name": "from_app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "to_app_user_id",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/report",
+  "fields": [
+   {
+    "name": "days",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/archive",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/products/archive",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/referrals/attribute",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "referral_code",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "install_referrer",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/imports/cancel",
+  "fields": [
+   {
+    "name": "import_id",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/prices/migrations/cancel",
+  "fields": [
+   {
+    "name": "migration_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/cancel",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/change",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "price_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "proration",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/referrals/program",
+  "fields": [
+   {
+    "name": "enabled",
+    "type": "bool",
+    "required": true
+   },
+   {
+    "name": "entitlement",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "referrer_credits",
+    "type": "bigint",
+    "required": false
+   },
+   {
+    "name": "referee_credits",
+    "type": "bigint",
+    "required": false
+   },
+   {
+    "name": "referrer_days",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "referee_days",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "max_rewards_per_referrer",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/checkout/create",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "items",
+    "type": "jsonb",
+    "required": true
+   },
+   {
+    "name": "success_url",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "cancel_url",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "discount_code",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "payment_methods",
+    "type": "text[]",
+    "required": false
+   },
+   {
+    "name": "locale",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "metadata",
+    "type": "jsonb",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/customers/session",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "ttl_minutes",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/refunds/create",
+  "fields": [
+   {
+    "name": "transaction_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "amount_minor",
+    "type": "bigint",
+    "required": false
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "revoke_access",
+    "type": "bool",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/price_change/decide",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "accept",
+    "type": "bool",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/endpoints/delete",
+  "fields": [
+   {
+    "name": "endpoint_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/entitlements/delete",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/offerings/delete",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/erase",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "force",
+    "type": "bool",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/analytics/export",
+  "fields": [
+   {
+    "name": "from",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "to",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "format",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/customers/export",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/extend",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "days",
+    "type": "int",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/customers/info",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/imports/get",
+  "fields": [
+   {
+    "name": "import_id",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/project/context",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/providers/catalog",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/grant",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "entitlement",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "days",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "GET",
+  "path": "/health/ready",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/import",
+  "fields": [
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "external_price_ids",
+    "type": "text[]",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/store_offers/import_codes",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "csv",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/events/types",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/imports/list",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/catalog/prices/migrations",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/catalog/discounts/store_offers",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/prices/migrate",
+  "fields": [
+   {
+    "name": "from_price_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "to_price_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "effective_at",
+    "type": "timestamptz",
+    "required": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/pause",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "resumes_at",
+    "type": "timestamptz",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/catalog/import/preview",
+  "fields": [
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/catalog/products/owners",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/store_offers/remove",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "store",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/events/replay",
+  "fields": [
+   {
+    "name": "event_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "endpoint_uuid",
+    "type": "uuid",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/events/reprocess",
+  "fields": [
+   {
+    "name": "inbound_event_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/store_offers/request_codes",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "number_of_codes",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/projects/sandbox/reset",
+  "fields": [
+   {
+    "name": "confirm",
+    "type": "text",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/legal/resolve",
+  "fields": [
+   {
+    "name": "request_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "action",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/resume",
+  "fields": [
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/sync/retry",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/revoke",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "entitlement",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/endpoints/rotate",
+  "fields": [
+   {
+    "name": "endpoint_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/endpoints/test",
+  "fields": [
+   {
+    "name": "endpoint_uuid",
+    "type": "uuid",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/providers/forwarding",
+  "fields": [
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "app_id",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "url",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/mappings/set",
+  "fields": [
+   {
+    "name": "price_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "external_product_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "external_price_id",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/events/simulate",
+  "fields": [
+   {
+    "name": "scenario",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "product_identifier",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/imports/start",
+  "fields": [
+   {
+    "name": "source",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "dry_run",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "send_events",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "csv",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "ids",
+    "type": "text[]",
+    "required": false
+   },
+   {
+    "name": "options",
+    "type": "jsonb",
+    "required": false
+   },
+   {
+    "name": "api_key",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/subscriptions/manage_link",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "subscription_uuid",
+    "type": "uuid",
+    "required": false
+   },
+   {
+    "name": "return_url",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "expires_in_hours",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/upsert",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "email",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "display_name",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "country",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "locale",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "attributes",
+    "type": "jsonb",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/upsert",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "discount_type",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "percent_bps",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "amount_minor",
+    "type": "bigint",
+    "required": false
+   },
+   {
+    "name": "currency",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "duration",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "duration_months",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "product_identifier",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_redemptions",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/endpoints/upsert",
+  "fields": [
+   {
+    "name": "endpoint_uuid",
+    "type": "uuid",
+    "required": false
+   },
+   {
+    "name": "url",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "event_types",
+    "type": "text[]",
+    "required": false
+   },
+   {
+    "name": "enabled",
+    "type": "bool",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/entitlements/upsert",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "display_name",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/offerings/upsert",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "is_default",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "metadata",
+    "type": "jsonb",
+    "required": false
+   },
+   {
+    "name": "packages",
+    "type": "jsonb",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/products/upsert",
+  "fields": [
+   {
+    "name": "identifier",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "name",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "description",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "image_url",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "tax_category",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "entitlements",
+    "type": "jsonb",
+    "required": false
+   },
+   {
+    "name": "prices",
+    "type": "jsonb",
+    "required": false
+   },
+   {
+    "name": "metadata",
+    "type": "jsonb",
+    "required": false
+   },
+   {
+    "name": "existing_owners",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "notify",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "remove_from_lifetime",
+    "type": "bool",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/catalog/discounts/store_offers/upsert",
+  "fields": [
+   {
+    "name": "code",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "store",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "kind",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "store_product_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "offer_id",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "base_plan_id",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "reference_name",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "custom_code",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "active",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "low_watermark",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "batch_size",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "batch_validity_days",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "daily_issue_cap",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "quarterly_budget",
+    "type": "int",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/providers/verify",
+  "fields": [
+   {
+    "name": "provider",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "app_id",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/overview",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/series",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/subscriptions",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/providers",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/usage",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_catalog/products",
+  "fields": [
+   {
+    "name": "search",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_catalog/entitlements",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_catalog/offerings",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_catalog/discounts",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_commerce/subscriptions",
+  "fields": [
+   {
+    "name": "status",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "search",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_commerce/orders",
+  "fields": [
+   {
+    "name": "status",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "search",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_commerce/transactions",
+  "fields": [
+   {
+    "name": "kind",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "provider",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "search",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_customers/list",
+  "fields": [
+   {
+    "name": "search",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_customers/count",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_legal/requests",
+  "fields": [
+   {
+    "name": "status",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_legal/referral_program",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_setup/providers",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_setup/status",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_webhooks/endpoints",
+  "fields": [],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_webhooks/events",
+  "fields": [
+   {
+    "name": "event_type",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "customer_uuid",
+    "type": "uuid",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_webhooks/inbound",
+  "fields": [
+   {
+    "name": "provider",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "status",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "max_entries",
+    "type": "integer",
+    "required": true
+   },
+   {
+    "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ }
+]

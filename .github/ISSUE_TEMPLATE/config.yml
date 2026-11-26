@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security issue
+    url: mailto:support@oriven.tech
+    about: Please report vulnerabilities by e-mail, not in a public issue.
+  - name: Billstrato documentation
+    url: https://billstrato.com/docs
+    about: Guides, API reference and the SDK pages.

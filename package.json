@@ -1,0 +1,66 @@
+{
+  "name": "@billstrato/sdk",
+  "version": "0.1.0",
+  "description": "Official Billstrato SDK: one billing layer for Stripe, PayPal, Mollie, Klarna, the App Store and Google Play. Server, browser and React entry points, zero dependencies.",
+  "license": "MIT",
+  "homepage": "https://billstrato.com/docs/sdks",
+  "repository": { "type": "git", "url": "https://github.com/billstrato/billstrato-js.git" },
+  "bugs": { "url": "https://github.com/billstrato/billstrato-js/issues" },
+  "keywords": ["billstrato", "billing", "subscriptions", "entitlements", "stripe", "paypal", "mollie", "klarna", "app-store", "google-play", "in-app-purchases", "paywall", "webhooks"],
+  "type": "module",
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "main": "./dist/cjs/index.js",
+  "module": "./dist/esm/index.js",
+  "types": "./dist/types/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/types/index.d.ts",
+      "import": "./dist/esm/index.js",
+      "require": "./dist/cjs/index.js"
+    },
+    "./client": {
+      "types": "./dist/types/client.d.ts",
+      "import": "./dist/esm/client.js",
+      "require": "./dist/cjs/client.js"
+    },
+    "./webhooks": {
+      "types": "./dist/types/webhooks.d.ts",
+      "import": "./dist/esm/webhooks.js",
+      "require": "./dist/cjs/webhooks.js"
+    },
+    "./react": {
+      "types": "./dist/types/react.d.ts",
+      "import": "./dist/esm/react.js",
+      "require": "./dist/cjs/react.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "client": ["./dist/types/client.d.ts"],
+      "webhooks": ["./dist/types/webhooks.d.ts"],
+      "react": ["./dist/types/react.d.ts"]
+    }
+  },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE"],
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "typecheck": "tsc -p tsconfig.json --noEmit && tsc -p tsconfig.examples.json",
+    "test": "vitest run test/unit",
+    "test:integration": "vitest run test/integration",
+    "prepublishOnly": "npm run typecheck && npm test && npm run build"
+  },
+  "peerDependencies": {
+    "react": ">=17"
+  },
+  "peerDependenciesMeta": {
+    "react": { "optional": true }
+  },
+  "devDependencies": {
+    "@types/node": "^22.10.0",
+    "@types/react": "^18.3.12",
+    "typescript": "^5.6.3",
+    "vitest": "^2.1.8"
+  }
+}

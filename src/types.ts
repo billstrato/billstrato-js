@@ -1,0 +1,340 @@
+/** Timestamps are ISO 8601 strings, money is an integer in minor units (999 = 9.99). */
+export type Timestamp = string;
+export type Environment = "sandbox" | "production";
+export type Provider = "stripe" | "paypal" | "mollie" | "klarna" | "app_store" | "play_store" | "manual";
+export type CheckoutProvider = "auto" | "stripe" | "paypal" | "mollie" | "klarna";
+export type Platform = "web" | "ios" | "android";
+export type ProductKind = "subscription" | "consumable" | "non_consumable" | "physical";
+export type EntitlementKind = "feature" | "credits";
+export type Interval = "day" | "week" | "month" | "year";
+export type SubscriptionStatus =
+  | "pending"
+  | "trialing"
+  | "active"
+  | "grace_period"
+  | "past_due"
+  | "paused"
+  | "expired"
+  | "revoked"
+  | (string & {});
+export type Ownership = "purchased" | "family_shared" | (string & {});
+
+export interface CustomerRef {
+  id: string;
+  app_user_id: string;
+}
+
+export interface Customer extends CustomerRef {
+  email?: string;
+  display_name?: string;
+  country?: string;
+  locale?: string;
+  attributes?: Record<string, unknown>;
+  is_anonymous: boolean;
+  referral_code?: string;
+  first_seen_at: Timestamp;
+  last_seen_at: Timestamp;
+  erased_at?: Timestamp | null;
+}
+
+/** One thing the customer may use. Ask for these, never for products or prices. */
+export interface Entitlement {
+  identifier: string;
+  active: boolean;
+  /** subscription, order, manual, referral ... */
+  source: string;
+  since: Timestamp;
+  /** null: lifetime. */
+  expires_at: Timestamp | null;
+  will_renew?: boolean;
+  status?: SubscriptionStatus;
+  provider?: Provider;
+  ownership?: Ownership;
+}
+
+export interface Subscription {
+  id: string;
+  provider: Provider;
+  external_id: string;
+  status: SubscriptionStatus;
+  ownership: Ownership;
+  auto_renew: boolean;
+  quantity: number;
+  currency: string;
+  amount_minor: number;
+  product?: string;
+  product_id: string | null;
+  product_name?: string;
+  price_id: string | null;
+  external_product_id: string;
+  started_at: Timestamp;
+  current_period_start: Timestamp;
+  current_period_end: Timestamp | null;
+  trial_end: Timestamp | null;
+  grace_until: Timestamp | null;
+  resumes_at: Timestamp | null;
+  canceled_at: Timestamp | null;
+  ended_at: Timestamp | null;
+  cancel_reason: string;
+  management_url?: string;
+}
+
+export interface OrderItem {
+  product_id: string | null;
+  price_id: string | null;
+  description: string;
+  quantity: number;
+  unit_amount_minor: number;
+}
+
+export interface Order {
+  id: string;
+  provider: Provider;
+  external_id: string;
+  status: "pending" | "paid" | "partially_refunded" | "refunded" | "disputed" | "failed" | "canceled" | (string & {});
+  ownership: Ownership;
+  currency: string;
+  total_minor: number;
+  tax_minor: number;
+  discount_minor: number;
+  refunded_minor: number;
+  paid_at: Timestamp | null;
+  created_at: Timestamp;
+  items: OrderItem[];
+}
+
+export interface Transaction {
+  id: string;
+  provider: Provider;
+  external_id: string;
+  kind: "charge" | "refund" | "chargeback" | "chargeback_reversal" | (string & {});
+  status: "pending" | "succeeded" | "failed" | (string & {});
+  amount_minor: number;
+  currency: string;
+  payment_method: string;
+  reason: string;
+  occurred_at: Timestamp;
+  subscription_id: string | null;
+  order_id: string | null;
+}
+
+export interface Grant {
+  id: string;
+  entitlement: string;
+  source: string;
+  starts_at: Timestamp;
+  expires_at: Timestamp | null;
+  note: string;
+  revoked_at: Timestamp | null;
+  revoke_reason: string;
+}
+
+export interface CreditBooking {
+  entitlement: string;
+  delta: number;
+  reason: string;
+  note: string;
+  created_at: Timestamp;
+}
+
+/** Everything about one customer (server view). */
+export interface CustomerInfo {
+  customer: Customer;
+  entitlements: Record<string, Entitlement>;
+  credits: Record<string, number>;
+  subscriptions: Subscription[];
+  orders: Order[];
+  transactions?: Transaction[];
+  grants?: Grant[];
+  credit_ledger?: CreditBooking[];
+  aliases?: string[];
+  provider_accounts?: { provider: Provider; external_customer_id: string }[];
+  generated_at: Timestamp;
+}
+
+/** What an app sees about its own customer (client view). */
+export interface ClientCustomerInfo {
+  customer: Pick<Customer, "id" | "app_user_id" | "is_anonymous" | "first_seen_at" | "last_seen_at" | "referral_code">;
+  entitlements: Record<string, Entitlement>;
+  credits: Record<string, number>;
+  subscriptions: Subscription[];
+  orders: Order[];
+  generated_at: Timestamp;
+}
+
+export interface CustomerSession {
+  token: string;
+  expires_at: Timestamp;
+  customer: CustomerRef;
+}
+
+export interface Price {
+  id: string;
+  currency: string;
+  amount_minor: number;
+  interval?: Interval | "";
+  interval_count: number;
+  trial_days: number;
+}
+
+export interface PriceInput {
+  currency: string;
+  amount_minor: number;
+  interval?: Interval;
+  interval_count?: number;
+  trial_days?: number;
+  nickname?: string;
+}
+
+export interface ProductEntitlementInput {
+  identifier: string;
+  /** Credits per purchase or billing period, only for credit entitlements. */
+  credits?: number;
+  credit_policy?: "accumulate" | "reset";
+  /** "month" refills credits every month even on yearly plans. */
+  credit_interval?: "period" | "month";
+}
+
+export interface ProductInput {
+  identifier: string;
+  name: string;
+  kind: ProductKind;
+  description?: string;
+  image_url?: string;
+  tax_category?: string;
+  entitlements?: ProductEntitlementInput[];
+  prices?: PriceInput[];
+  metadata?: Record<string, unknown>;
+  /** What existing owners get when the entitlements change: apply_now (default), at_renewal or keep. */
+  existing_owners?: "apply_now" | "at_renewal" | "keep";
+  /** Emit customer.product_changed for every affected owner. */
+  notify?: boolean;
+  /** Also take removed entitlements from one-time buyers. Off by default. */
+  remove_from_lifetime?: boolean;
+}
+
+export interface ProductResult {
+  id: string;
+  identifier: string;
+  prices: Price[];
+}
+
+export interface Package {
+  identifier: string;
+  price_id: string;
+  amount_minor: number;
+  currency: string;
+  interval?: Interval | "";
+  interval_count?: number;
+  trial_days?: number;
+  product: { id: string; identifier: string; name: string; description: string; image_url: string; kind: ProductKind };
+  /** Product ids in the App Store and Google Play, when mapped. */
+  store_ids: Partial<Record<"app_store" | "play_store", string>> | null;
+}
+
+export interface Offering {
+  identifier: string;
+  name: string;
+  is_default: boolean;
+  metadata: Record<string, unknown>;
+  packages: Package[];
+}
+
+export interface Paywall {
+  offerings: Offering[];
+  /** Web checkout providers connected in this environment. */
+  checkout_providers: string[];
+}
+
+export interface CheckoutItem {
+  /** A catalog price. */
+  price_uuid?: string;
+  quantity?: number;
+  /** Ad-hoc item (server only): name, amount and currency instead of a price. */
+  name?: string;
+  amount_minor?: number;
+  currency?: string;
+  physical?: boolean;
+}
+
+export interface Checkout {
+  id: string;
+  /** The provider's own payment page. Redirect the customer there. */
+  url: string;
+  provider: string;
+  mode: "payment" | "subscription";
+  currency: string;
+  subtotal_minor: number;
+  discount_minor: number;
+  total_minor: number;
+  expires_at: Timestamp;
+  /** true when an identical open checkout was returned instead of a new one. */
+  reused?: boolean;
+}
+
+export interface ManageLink {
+  /** One link: forwards to the Stripe portal, PayPal, the App Store, Google Play or Billstrato's page. */
+  url: string;
+  /** The provider's page itself, when there is exactly one subscription. */
+  direct_url: string | null;
+  kind: string;
+  token: string;
+  expires_at: Timestamp;
+  /** Personal one-click page where this customer cancels (BGB 312k), without typing a name. */
+  cancel_url?: string;
+  /** Personal one-click page where this customer withdraws (BGB 356a). */
+  withdraw_url?: string;
+}
+
+export type ResolvedDiscount =
+  | { kind: "checkout_discount"; code: string; discount_type: "percentage" | "fixed_amount"; percent_bps: number; amount_minor: number; currency: string; hint: string }
+  | { kind: "apple_offer_code"; code: string; store_product_id: string; offer_code: string; one_time: boolean; redeem_url: string; expires_at?: Timestamp }
+  | { kind: "apple_promotional_offer"; code: string; store_product_id: string; offer_id: string; signature: PromotionalOfferSignature }
+  | { kind: "google_offer"; code: string; store_product_id: string; offer_id: string; base_plan_id: string };
+
+export interface PromotionalOfferSignature {
+  key_id: string;
+  nonce: string;
+  timestamp: number;
+  signature: string;
+  /** Pass as appAccountToken to StoreKit. It is the Billstrato customer id. */
+  app_account_token: string;
+}
+
+export interface ReferralAttribution {
+  attributed: boolean;
+  reason?: string;
+  [key: string]: unknown;
+}
+
+export interface ProjectContext {
+  api_version: string;
+  environment: Environment;
+  key_preset: "full" | "commerce" | "read_only";
+  project: { id: string; name: string; slug: string; kind: string; default_currency: string; country: string };
+}
+
+export interface Page<T> {
+  data: T[];
+  /** Offset for the next page, or null at the end. */
+  next_offset: number | null;
+}
+
+/** A scheduled price change, as the customer sees it. */
+export interface PriceChange {
+  open: boolean;
+  status?: string;
+  mode?: "notify" | "opt_in";
+  effective_at?: Timestamp;
+  /** true while the customer still has to say yes or no. */
+  needs_answer?: boolean;
+  product?: string;
+  currency?: string;
+  interval?: string;
+  interval_count?: number;
+  old_amount_minor?: number;
+  new_amount_minor?: number;
+  renews_at?: Timestamp | null;
+  test?: boolean;
+  merchant?: Record<string, unknown>;
+}

@@ -1,0 +1,26 @@
+# CI for the public billstrato-js repository (this folder becomes the repository root).
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: [18, 20, 22]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - run: npm run build
+      - name: Both module systems load
+        run: |
+          node -e "const b=require('./dist/cjs/index.js'); if(typeof b.Billstrato!=='function') process.exit(1)"
+          node --input-type=module -e "const b=await import('./dist/esm/index.js'); if(typeof b.Billstrato!=='function') process.exit(1)"
