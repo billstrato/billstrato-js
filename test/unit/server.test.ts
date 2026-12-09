@@ -103,6 +103,39 @@ describe("server client", () => {
     expect(() => b.customers.adjustCredits("u", "coins", 1.5, "k")).toThrow(/integer/);
     expect(() => b.customers.adjustCredits("u", "coins", 1, "")).toThrow(/idempotency key/);
   });
+
+  it("sends grant periods, comps and credit grants", async () => {
+    const f = fakeFetch([
+      { body: { result: { id: "g1", entitlement: "pro", starts_at: "2027-01-01T00:00:00Z", expires_at: "2027-02-01T00:00:00Z", status: "scheduled" } } },
+      { body: { result: { id: "c1", product: "pro_monthly", price_id: null, status: "active" } } },
+      { body: { result: { id: "cg1", entitlement: "coins", amount: 100, interval: "month", mode: "top_up", periods_booked: 1 } } },
+      { body: { result: { id: "g1", entitlement: "pro", revoked: true } } },
+      { body: { result: { customer: { id: "x", app_user_id: "u" }, grants: [{ id: "g2", source: "comp", comp_id: "c1", editable: false }], comps: [], credit_grants: [], expiring_credits: [] } } },
+      { body: { result: { id: "cg1", mode: "add" } } },
+      { body: { result: { entitlement: "coins", balance: 10, replayed: false } } },
+    ]);
+    const b = new Billstrato(KEY, { fetch: f.fn });
+    const g = await b.customers.grant("u", "pro", { startsAt: new Date(Date.UTC(2027, 0, 1)), expiresAt: "2027-02-01T00:00:00Z" });
+    expect(g.status).toBe("scheduled");
+    expect(f.seen[0]!.body).toEqual({ app_user_id: "u", entitlement: "pro", starts_at: "2027-01-01T00:00:00.000Z", expires_at: "2027-02-01T00:00:00Z" });
+    expect(f.seen[0]!.headers["Idempotency-Key"]).toBeTruthy();
+    await b.customers.createComp("u", { product: "pro_monthly" }, { idempotencyKey: "comp-1" });
+    expect(f.seen[1]!.url).toMatch(/\/customers\/comps\/create$/);
+    expect(f.seen[1]!.headers["Idempotency-Key"]).toBe("comp-1");
+    expect(f.seen[1]!.body).toEqual({ app_user_id: "u", product: "pro_monthly" });
+    await b.customers.createCreditGrant("u", "coins", 100, { interval: "month", mode: "top_up", expiresAfter: "period" });
+    expect(f.seen[2]!.body).toEqual({ app_user_id: "u", entitlement: "coins", amount: 100, interval: "month", mode: "top_up", expires_after: "period" });
+    expect(f.seen[2]!.headers["Idempotency-Key"]).toBeTruthy();
+    expect((await b.customers.revokeGrant("g1")).revoked).toBe(true);
+    expect(f.seen[3]!.body).toEqual({ grant_uuid: "g1" });
+    const given = await b.customers.grants("u");
+    expect(given.grants[0]!.comp_id).toBe("c1");
+    expect(f.seen[4]!.url).toMatch(/\/customers\/grants\?app_user_id=u$/);
+    await b.customers.updateCreditGrant("cg1", { mode: "add", untilRevoked: true, expiresAfter: "none" });
+    expect(f.seen[5]!.body).toEqual({ credit_grant_uuid: "cg1", mode: "add", until_revoked: true, expires_after: "none" });
+    await b.customers.addCredits("u", "coins", 10, "bonus-1", { expiresAt: "2027-03-01T00:00:00Z" });
+    expect(f.seen[6]!.body).toEqual({ app_user_id: "u", entitlement: "coins", delta: 10, idempotency_key_body: "bonus-1", expires_at: "2027-03-01T00:00:00Z" });
+  });
 });
 
 describe("bookings export", () => {

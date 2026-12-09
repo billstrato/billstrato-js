@@ -1,5 +1,20 @@
 # Changelog
 
+## Unreleased
+
+- Grant periods: `customers.grant(..., { startsAt, expiresAt })` (scheduled grants); the answer carries `starts_at` and `status`.
+- `customers.grants()` lists grants, comps, credit grants and expiring credits; `updateGrant()` / `revokeGrant()` change or end one manual or referral grant.
+- Comps (a product for free, credits refilled each period): `createComp()`, `updateComp()`, `revokeComp()`.
+- Credit grants (credits once or every day, week, month or year; `add` or `top_up`; optional lapse): `createCreditGrant()`, `updateCreditGrant()`, `revokeCreditGrant()`.
+- Credits that lapse: `adjustCredits` / `addCredits` take `expiresAt`; `CustomerInfo` gains `comps`, `credit_grants`, `expiring_credits` (also on the client view); ledger entries `expires_at`, `expired_at`, `grant_id`; grants `status`, `editable`, `comp_id`.
+- Timestamps for these calls accept an ISO string or a `Date`.
+- Event type `credits.expired` (`CreditsExpiredData` with `lot_id`); `credits.granted` from comps and credit grants carries `grant_id` and `expires_at`.
+- `subscriptions.change(id, price, { effective: "period_end" })`: a plan change (downgrade) that waits for the end of the paid period; `pending_price_id`, `pending_change_at` on subscriptions.
+- `DiscountInput.max_per_customer` and `first_purchase_only`; `ManageLink.change_url`.
+- Event types `subscription.change_scheduled` and `subscription.change_canceled`.
+- `skipped_reasons` on price migrations: subscriptions with a scheduled plan change are skipped (`change_scheduled`).
+- `409 change_scheduled` from pause and extend while a plan change waits for the period end.
+
 ## 0.1.0 (2026-11-26)
 
 First release.

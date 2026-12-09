@@ -21,6 +21,8 @@ export const EVENT_TYPES = [
   "subscription.paused",
   "subscription.resumed",
   "subscription.product_changed",
+  "subscription.change_scheduled",
+  "subscription.change_canceled",
   "subscription.replaced",
   "subscription.duplicate",
   "subscription.expired",
@@ -56,6 +58,7 @@ export const EVENT_TYPES = [
   "credits.granted",
   "credits.consumed",
   "credits.deducted",
+  "credits.expired",
   "checkout.completed",
   "checkout.processing",
   "checkout.expired",
@@ -93,6 +96,8 @@ export interface SubscriptionSnapshot {
   canceled_at: Timestamp | null;
   ended_at: Timestamp | null;
   cancel_reason: string;
+  pending_price_id?: string | null;
+  pending_change_at?: Timestamp | null;
 }
 
 export interface TransactionSnapshot {
@@ -122,6 +127,7 @@ export interface EventDataMap {
   "credits.granted": CreditsData;
   "credits.consumed": CreditsData;
   "credits.deducted": CreditsData;
+  "credits.expired": CreditsExpiredData;
   "checkout.completed": CheckoutData;
   "checkout.processing": CheckoutData;
   "checkout.expired": CheckoutData;
@@ -177,7 +183,23 @@ export interface CreditsData {
   entitlement: string;
   delta: number;
   balance: number;
+  /** "grant" when a comp or credit grant booked them. */
   reason: string;
+  /** The comp or credit grant that booked them. */
+  grant_id?: string;
+  /** When these credits lapse. */
+  expires_at?: Timestamp;
+}
+
+/** Credits that were not spent in time and lapsed. */
+export interface CreditsExpiredData {
+  customer: CustomerRef;
+  entitlement: string;
+  /** Negative: what lapsed. */
+  delta: number;
+  balance: number;
+  reason: "expired";
+  lot_id: string;
 }
 
 export interface CheckoutData {

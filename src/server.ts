@@ -4,9 +4,16 @@ import type {
   Checkout,
   CheckoutItem,
   CheckoutProvider,
+  Comp,
+  CreditGrant,
+  CreditGrantInterval,
+  CreditGrantMode,
+  CustomerGrants,
   CustomerInfo,
   CustomerSession,
   EntitlementKind,
+  Grant,
+  GrantStatus,
   ManageLink,
   Page,
   ProductInput,
@@ -92,6 +99,74 @@ export interface CreditsResult {
   replayed: boolean;
 }
 
+/** A point in time: an ISO 8601 string or a Date (sent as UTC). */
+export type When = Timestamp | Date;
+
+export interface GrantResult {
+  id: string;
+  entitlement: string;
+  starts_at: Timestamp;
+  expires_at: Timestamp | null;
+  status: GrantStatus;
+}
+
+/** Answer to revoking one grant, comp or credit grant. `revoked` is false when it already was. */
+export interface RevokedResult {
+  id: string;
+  /** Not for comps. */
+  entitlement?: string;
+  revoked: boolean;
+}
+
+export interface CompCreate {
+  /** Product identifier. `product` or `priceId` is required. */
+  product?: string;
+  /** Picks the billing interval for the credit refills. */
+  priceId?: string;
+  startsAt?: When;
+  /** `expiresAt` or `days` ends the comp; neither = until revoked. */
+  expiresAt?: When;
+  days?: number;
+  note?: string;
+}
+
+export interface CreditGrantCreate {
+  /** once (default), day, week, month or year. */
+  interval?: CreditGrantInterval;
+  /** add (default): books `amount` each period. top_up: raises the balance to `amount`, never lowers it. */
+  mode?: CreditGrantMode;
+  startsAt?: When;
+  /** No booking from then on. None = until revoked. */
+  endsAt?: When;
+  /** Each booking lapses: "period" (end of its period) or a length like "30d", "2w", "3m", "1y". */
+  expiresAfter?: string;
+  /** All bookings lapse then. */
+  expiresAt?: When;
+  note?: string;
+}
+
+export interface CreditGrantUpdate {
+  amount?: number;
+  mode?: CreditGrantMode;
+  /** A time in the past stops further bookings. */
+  endsAt?: When;
+  /** Removes the end. */
+  untilRevoked?: boolean;
+  /** "period", a length like "30d", or "none" to remove it. */
+  expiresAfter?: string;
+  expiresAt?: When;
+  note?: string;
+}
+
+/** Changes the end or the note of a grant or comp. */
+export interface PeriodUpdate {
+  /** A time in the past ends it now. */
+  expiresAt?: When;
+  /** Removes the end. Not together with `expiresAt`. */
+  untilRevoked?: boolean;
+  note?: string;
+}
+
 export class Customers extends Resource {
   /** Everything about one customer: entitlements, credits, subscriptions, orders, transactions. */
   info(appUserId: string, o?: CallOptions) {
@@ -124,9 +199,97 @@ export class Customers extends Resource {
     return this.post<CustomerSession>("/customers/session", { app_user_id: appUserId, ttl_minutes: opts.ttlMinutes }, o, { retrySafe: true });
   }
 
-  /** Gives an entitlement for free, optionally for a number of days. */
-  grant(appUserId: string, entitlement: string, opts: { days?: number; note?: string } = {}, o?: CallOptions) {
-    return this.post<{ id: string; entitlement: string; expires_at: Timestamp | null }>("/customers/grant", { app_user_id: appUserId, entitlement, days: opts.days, note: opts.note }, o, { idem: true });
+  /**
+   * Gives an entitlement for free: until revoked, for `days`, or until `expiresAt`. A future `startsAt`
+   * schedules it (status "scheduled"); the entitlement unlocks then.
+   */
+  grant(appUserId: string, entitlement: string, opts: { days?: number; startsAt?: When; expiresAt?: When; note?: string } = {}, o?: CallOptions) {
+    return this.post<GrantResult>(
+      "/customers/grant",
+      { app_user_id: appUserId, entitlement, days: opts.days, starts_at: opts.startsAt, expires_at: opts.expiresAt, note: opts.note },
+      o,
+      { idem: true },
+    );
+  }
+
+  /** Everything the customer was given: grants (with source and status), comps, credit grants and credits that lapse. */
+  grants(appUserId: string, o?: CallOptions) {
+    return this.get<CustomerGrants>("/customers/grants", { app_user_id: appUserId }, o);
+  }
+
+  /** Changes the end or the note of one manual or referral grant. Others answer ConflictError `grant_not_editable`. */
+  updateGrant(grantId: string, opts: PeriodUpdate, o?: CallOptions) {
+    return this.post<Grant>("/customers/grants/update", { grant_uuid: grantId, expires_at: opts.expiresAt, until_revoked: opts.untilRevoked || undefined, note: opts.note }, o, { retrySafe: true });
+  }
+
+  /** Ends one manual or referral grant now. */
+  revokeGrant(grantId: string, opts: { reason?: string } = {}, o?: CallOptions) {
+    return this.post<RevokedResult>("/customers/grants/revoke", { grant_uuid: grantId, reason: opts.reason }, o, { retrySafe: true });
+  }
+
+  /** Gives a catalogue product for free: its feature entitlements, and its credits each period like a subscription. No payment, no fee. */
+  createComp(appUserId: string, opts: CompCreate, o?: CallOptions) {
+    return this.post<Comp>(
+      "/customers/comps/create",
+      { app_user_id: appUserId, product: opts.product, price_uuid: opts.priceId, starts_at: opts.startsAt, expires_at: opts.expiresAt, days: opts.days, note: opts.note },
+      o,
+      { idem: true },
+    );
+  }
+
+  /** Changes the end or the note of a comp and all its grants. */
+  updateComp(compId: string, opts: PeriodUpdate, o?: CallOptions) {
+    return this.post<Comp>("/customers/comps/update", { comp_uuid: compId, expires_at: opts.expiresAt, until_revoked: opts.untilRevoked || undefined, note: opts.note }, o, { retrySafe: true });
+  }
+
+  /** Ends all grants of a comp now and stops its refills. Credits already booked stay. */
+  revokeComp(compId: string, opts: { reason?: string } = {}, o?: CallOptions) {
+    return this.post<RevokedResult>("/customers/comps/revoke", { comp_uuid: compId, reason: opts.reason }, o, { retrySafe: true });
+  }
+
+  /** Books credits automatically, once or every period. */
+  createCreditGrant(appUserId: string, entitlement: string, amount: number, opts: CreditGrantCreate = {}, o?: CallOptions) {
+    return this.post<CreditGrant>(
+      "/customers/credit_grants/create",
+      {
+        app_user_id: appUserId,
+        entitlement,
+        amount,
+        interval: opts.interval,
+        mode: opts.mode,
+        starts_at: opts.startsAt,
+        ends_at: opts.endsAt,
+        expires_after: opts.expiresAfter,
+        expires_at: opts.expiresAt,
+        note: opts.note,
+      },
+      o,
+      { idem: true },
+    );
+  }
+
+  /** Changes a credit grant from its next booking on; bookings already made keep their amount and expiry. */
+  updateCreditGrant(creditGrantId: string, opts: CreditGrantUpdate, o?: CallOptions) {
+    return this.post<CreditGrant>(
+      "/customers/credit_grants/update",
+      {
+        credit_grant_uuid: creditGrantId,
+        amount: opts.amount,
+        mode: opts.mode,
+        ends_at: opts.endsAt,
+        until_revoked: opts.untilRevoked || undefined,
+        expires_after: opts.expiresAfter,
+        expires_at: opts.expiresAt,
+        note: opts.note,
+      },
+      o,
+      { retrySafe: true },
+    );
+  }
+
+  /** Stops further bookings of a credit grant. Credits already booked stay and lapse as booked. */
+  revokeCreditGrant(creditGrantId: string, opts: { reason?: string } = {}, o?: CallOptions) {
+    return this.post<RevokedResult>("/customers/credit_grants/revoke", { credit_grant_uuid: creditGrantId, reason: opts.reason }, o, { retrySafe: true });
   }
 
   /** Ends manual grants of an entitlement. Paid access stays. */
@@ -138,14 +301,19 @@ export class Customers extends Resource {
    * Books credits. Positive adds, negative consumes. The key makes it count once, also under retries
    * and in parallel; a booking never takes the balance below zero (PaymentRequiredError `insufficient_credits`, 402).
    */
-  adjustCredits(appUserId: string, entitlement: string, delta: number, idempotencyKey: string, opts: { note?: string } = {}, o?: CallOptions) {
+  adjustCredits(appUserId: string, entitlement: string, delta: number, idempotencyKey: string, opts: { note?: string; expiresAt?: When } = {}, o?: CallOptions) {
     if (!Number.isInteger(delta) || delta === 0) throw new TypeError("delta must be a non-zero integer");
     if (!idempotencyKey) throw new TypeError("credits need an idempotency key, e.g. the id of what was used");
-    return this.post<CreditsResult>("/customers/credits", { app_user_id: appUserId, entitlement, delta, idempotency_key_body: idempotencyKey, note: opts.note }, o, { retrySafe: true });
+    return this.post<CreditsResult>(
+      "/customers/credits",
+      { app_user_id: appUserId, entitlement, delta, idempotency_key_body: idempotencyKey, note: opts.note, expires_at: opts.expiresAt },
+      o,
+      { retrySafe: true },
+    );
   }
 
-  /** Adds credits, e.g. a bonus. */
-  addCredits(appUserId: string, entitlement: string, amount: number, idempotencyKey: string, opts?: { note?: string }, o?: CallOptions) {
+  /** Adds credits, e.g. a bonus. With `expiresAt` what is not spent by then lapses. */
+  addCredits(appUserId: string, entitlement: string, amount: number, idempotencyKey: string, opts?: { note?: string; expiresAt?: When }, o?: CallOptions) {
     return this.adjustCredits(appUserId, entitlement, Math.abs(amount), idempotencyKey, opts, o);
   }
 
@@ -249,9 +417,13 @@ export class Subscriptions extends Resource {
   extend(subscriptionId: string, days: number, o?: CallOptions) {
     return this.post<Json>("/subscriptions/extend", { subscription_uuid: subscriptionId, days }, o);
   }
-  /** Moves to another price. Mollie applies it at the next payment. */
-  change(subscriptionId: string, priceId: string, opts: { proration?: "prorate" | "none" } = {}, o?: CallOptions) {
-    return this.post<Json>("/subscriptions/change", { subscription_uuid: subscriptionId, price_uuid: priceId, proration: opts.proration }, o, { retrySafe: true });
+  /**
+   * Moves to another price. `effective: "period_end"` waits for the end of the paid period (a downgrade: the
+   * subscription shows `pending_price_id` until then; the current price drops a scheduled change). Mollie always
+   * switches at the next payment; PayPal answers with `approval_url`, where the customer agrees first.
+   */
+  change(subscriptionId: string, priceId: string, opts: { proration?: "prorate" | "none"; effective?: "now" | "period_end" } = {}, o?: CallOptions) {
+    return this.post<Json>("/subscriptions/change", { subscription_uuid: subscriptionId, price_uuid: priceId, proration: opts.proration, effective: opts.effective }, o, { retrySafe: true });
   }
   /**
    * One link where the customer manages or cancels at the provider that bills them: Stripe portal, PayPal,
@@ -317,6 +489,10 @@ export interface DiscountInput {
   product_identifier?: string;
   max_redemptions?: number;
   expires_at?: Timestamp;
+  /** How often one customer may use the code; open checkouts count until they expire. */
+  max_per_customer?: number;
+  /** Only for customers who never paid in this project. */
+  first_purchase_only?: boolean;
 }
 
 export interface StoreOfferInput {
@@ -431,6 +607,8 @@ export interface PriceMigration {
   note: string;
   created_at: Timestamp;
   counts: Record<string, number>;
+  /** Skipped subscriptions by reason: change_scheduled when the customer scheduled another plan. */
+  skipped_reasons?: Record<string, number>;
 }
 
 class Prices extends Resource {
@@ -439,7 +617,7 @@ class Prices extends Resource {
    * An increase needs mode "opt_in": without a yes the subscription ends with the paid period.
    */
   migrate(p: { from_price_uuid: string; to_price_uuid: string; effective_at: Timestamp; mode?: "notify" | "opt_in"; note?: string }, o?: CallOptions) {
-    return this.post<{ id: string; mode: string; effective_at: Timestamp; subscriptions: Record<string, number>; stores?: Record<string, string> }>(
+    return this.post<{ id: string; mode: string; effective_at: Timestamp; subscriptions: Record<string, number>; stores?: Record<string, string>; skipped_reasons?: Record<string, number> }>(
       "/catalog/prices/migrate",
       { ...p },
       o,

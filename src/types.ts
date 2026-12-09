@@ -77,6 +77,10 @@ export interface Subscription {
   ended_at: Timestamp | null;
   cancel_reason: string;
   management_url?: string;
+  /** A plan change waiting for the end of the period: the coming price and when it applies. */
+  pending_price_id?: string | null;
+  pending_external_product_id?: string;
+  pending_change_at?: Timestamp | null;
 }
 
 export interface OrderItem {
@@ -118,23 +122,96 @@ export interface Transaction {
   order_id: string | null;
 }
 
+export type GrantStatus = "scheduled" | "active" | "expired" | "revoked" | (string & {});
+
 export interface Grant {
   id: string;
   entitlement: string;
-  source: string;
+  /** subscription, order, manual, referral or comp. */
+  source: "subscription" | "order" | "manual" | "referral" | "comp" | (string & {});
+  /** For source `comp`. */
+  comp_id?: string;
   starts_at: Timestamp;
   expires_at: Timestamp | null;
   note: string;
   revoked_at: Timestamp | null;
   revoke_reason: string;
+  status: GrantStatus;
+  /** true for manual and referral grants: updateGrant / revokeGrant work on them. */
+  editable: boolean;
+}
+
+/** A catalogue product given for free. */
+export interface Comp {
+  id: string;
+  product: string;
+  product_name: string;
+  price_id: string | null;
+  interval: string;
+  interval_count: number;
+  starts_at: Timestamp;
+  expires_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+  revoke_reason: string;
+  note: string;
+  status: GrantStatus;
+  next_refill_at: Timestamp | null;
+  created_at: Timestamp;
+}
+
+export type CreditGrantInterval = "once" | "day" | "week" | "month" | "year";
+export type CreditGrantMode = "add" | "top_up";
+
+/** Credits booked once or every period. */
+export interface CreditGrant {
+  id: string;
+  entitlement: string;
+  amount: number;
+  interval: CreditGrantInterval;
+  mode: CreditGrantMode;
+  starts_at: Timestamp;
+  ends_at: Timestamp | null;
+  /** "period", a length like "30d", or "" for none. */
+  expires_after: string;
+  expires_at: Timestamp | null;
+  revoked_at: Timestamp | null;
+  revoke_reason: string;
+  note: string;
+  status: "scheduled" | "active" | "ended" | "revoked" | (string & {});
+  next_booking_at: Timestamp | null;
+  periods_booked: number;
+  created_at: Timestamp;
+}
+
+/** Credits that lapse, with what is left of the booking. */
+export interface ExpiringCredit {
+  entitlement: string;
+  amount: number;
+  expires_at: Timestamp;
+  lot_id: string;
+}
+
+/** Everything a customer was given. */
+export interface CustomerGrants {
+  customer: CustomerRef;
+  grants: Grant[];
+  comps: Comp[];
+  credit_grants: CreditGrant[];
+  expiring_credits: ExpiringCredit[];
 }
 
 export interface CreditBooking {
   entitlement: string;
   delta: number;
+  /** e.g. purchase, manual, consumption, grant (a comp or credit grant), expired. */
   reason: string;
   note: string;
   created_at: Timestamp;
+  /** When added credits lapse; expired_at when they did. */
+  expires_at?: Timestamp | null;
+  expired_at?: Timestamp | null;
+  /** The comp or credit grant that booked it. */
+  grant_id?: string | null;
 }
 
 /** Everything about one customer (server view). */
@@ -146,6 +223,9 @@ export interface CustomerInfo {
   orders: Order[];
   transactions?: Transaction[];
   grants?: Grant[];
+  comps?: Comp[];
+  credit_grants?: CreditGrant[];
+  expiring_credits?: ExpiringCredit[];
   credit_ledger?: CreditBooking[];
   aliases?: string[];
   provider_accounts?: { provider: Provider; external_customer_id: string }[];
@@ -157,6 +237,8 @@ export interface ClientCustomerInfo {
   customer: Pick<Customer, "id" | "app_user_id" | "is_anonymous" | "first_seen_at" | "last_seen_at" | "referral_code">;
   entitlements: Record<string, Entitlement>;
   credits: Record<string, number>;
+  /** Credits that lapse, earliest first. */
+  expiring_credits?: ExpiringCredit[];
   subscriptions: Subscription[];
   orders: Order[];
   generated_at: Timestamp;
@@ -284,6 +366,8 @@ export interface ManageLink {
   cancel_url?: string;
   /** Personal one-click page where this customer withdraws (BGB 356a). */
   withdraw_url?: string;
+  /** Personal page where this customer picks a cheaper plan from the end of the period on (Stripe, Mollie). */
+  change_url?: string;
 }
 
 export type ResolvedDiscount =

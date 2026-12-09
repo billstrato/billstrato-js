@@ -50,6 +50,12 @@ redirect(checkout.url);
 // Credits: each key counts once, a balance never drops below zero
 await billstrato.customers.consumeCredits(user.id, "coins", 5, `render-${render.id}`);
 
+// Free access and credits: one entitlement for January, a whole product, 100 coins a month that lapse
+await billstrato.customers.grant(user.id, "pro", { startsAt: new Date("2027-01-01T00:00:00Z"), expiresAt: "2027-02-01T00:00:00Z" });
+await billstrato.customers.createComp(user.id, { product: "pro_monthly" });
+await billstrato.customers.createCreditGrant(user.id, "coins", 100, { interval: "month", expiresAfter: "period" });
+const given = await billstrato.customers.grants(user.id); // grants, comps, credit grants, expiring credits
+
 // One link where the customer manages the subscription at whoever bills them
 const { url } = await billstrato.subscriptions.manageLink(user.id, { returnUrl: "https://app.example/account" });
 ```
@@ -71,7 +77,7 @@ await billstrato.catalog.products.upsert({
 
 | Resource | Methods |
 |---|---|
-| `customers` | `info`, `find`, `hasEntitlement`, `upsert`, `createSession`, `grant`, `revoke`, `addCredits`, `consumeCredits`, `adjustCredits`, `alias`, `export`, `erase`, `list`, `listAll`, `count` |
+| `customers` | `info`, `find`, `hasEntitlement`, `upsert`, `createSession`, `grant`, `revoke`, `grants`, `updateGrant`, `revokeGrant`, `createComp`, `updateComp`, `revokeComp`, `createCreditGrant`, `updateCreditGrant`, `revokeCreditGrant`, `addCredits`, `consumeCredits`, `adjustCredits`, `alias`, `export`, `erase`, `list`, `listAll`, `count` |
 | `checkout` | `create` |
 | `subscriptions` | `cancel`, `resume`, `pause`, `extend`, `change`, `manageLink`, `list`, `listAll` |
 | `orders`, `transactions` | `list`, `listAll` |
@@ -123,7 +129,7 @@ try {
 
 ### Retries and idempotency
 
-Reads, declarative upserts, keyed credit bookings and the like are retried up to twice (`maxRetries`) with exponential backoff and `Retry-After`. Calls that would do something twice when repeated (`subscriptions.extend`, `events.simulate`, `storeOffers.requestCodes`) are only retried when Billstrato answered 429 or 503, which means it did not process them. Checkouts, grants and refunds carry an `Idempotency-Key`; the SDK creates one per call and reuses it for its retries, or pass your own:
+Reads, declarative upserts, keyed credit bookings and the like are retried up to twice (`maxRetries`) with exponential backoff and `Retry-After`. Calls that would do something twice when repeated (`subscriptions.extend`, `events.simulate`, `storeOffers.requestCodes`) are only retried when Billstrato answered 429 or 503, which means it did not process them. Checkouts, grants, comps, credit grants and refunds carry an `Idempotency-Key`; the SDK creates one per call and reuses it for its retries, or pass your own:
 
 ```ts
 await billstrato.refunds.create(txId, { amountMinor: 500 }, { idempotencyKey: `refund-${ticket.id}` });
@@ -223,14 +229,12 @@ npm run build               # dist/esm, dist/cjs, dist/types
 
 ## Releasing
 
-1. Update `version` in `package.json`, `src/version.ts` and `CHANGELOG.md`.
-2. Tag and push: `git tag v0.1.0 && git push origin v0.1.0`.
-3. The `release` workflow checks that the tag matches the version, type-checks, tests, builds and publishes with provenance.
+Releases are made by the Billstrato monorepo, which this repository mirrors: after each deploy of the API, an SDK that changed gets the next version (`package.json`, `src/version.ts` and `CHANGELOG.md` are updated in the release commit) and the tag `vX.Y.Z`. The `release` workflow checks that the tag matches the version, type-checks, tests, builds and publishes with provenance. A version that is on npm already is skipped.
 
 One-time setup:
 
 - Create the npm organization `billstrato` (the scope of `@billstrato/sdk`).
-- Publish the first version by hand: `npm login`, then `npm publish --access public`. npm allows trusted publishing only for a package that exists.
+- Publish the first version by hand from the tag `v0.1.0`: `npm login`, `npm ci && npm run build && npm publish --access public`. npm allows trusted publishing only for a package that exists.
 - On npmjs.com: *package → Settings → Trusted publisher → GitHub Actions*: organization `billstrato`, repository `billstrato-js`, workflow `release.yml`. From then on no token is stored anywhere.
 
 ## License

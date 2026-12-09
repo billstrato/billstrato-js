@@ -12,6 +12,13 @@ export type {
   BookingsExport,
   ImportJob,
   PriceMigration,
+  GrantResult,
+  RevokedResult,
+  CompCreate,
+  CreditGrantCreate,
+  CreditGrantUpdate,
+  PeriodUpdate,
+  When,
   CheckoutCreate,
   CreditsResult,
   CustomerListRow,
@@ -24,7 +31,7 @@ export type {
 } from "./server.js";
 export { constructEvent, verifySignature, sign, SIGNATURE_HEADER, EVENT_ID_HEADER, EVENT_TYPES } from "./webhooks.js";
 export type { BillstratoEvent, UnknownEvent, EventType, EventData, SubscriptionSnapshot, TransactionSnapshot, VerifyOptions } from "./webhooks.js";
-export type { OwnersPolicy, EventPrice, PriceChangeData } from "./events.js";
+export type { OwnersPolicy, EventPrice, PriceChangeData, CreditsData, CreditsExpiredData } from "./events.js";
 export * from "./errors.js";
 export * from "./types.js";
 export type { CallOptions, TransportOptions, FetchLike } from "./http.js";

@@ -27,6 +27,11 @@
     "name": "note",
     "type": "text",
     "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
    }
   ],
   "idempotency_key": false
@@ -170,6 +175,11 @@
     "name": "proration",
     "type": "text",
     "required": false
+   },
+   {
+    "name": "effective",
+    "type": "text",
+    "required": false
    }
   ],
   "idempotency_key": false
@@ -263,6 +273,105 @@
    {
     "name": "metadata",
     "type": "jsonb",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/customers/comps/create",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "product",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "price_uuid",
+    "type": "uuid",
+    "required": false
+   },
+   {
+    "name": "starts_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "days",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": true
+ },
+ {
+  "method": "POST",
+  "path": "/customers/credit_grants/create",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "entitlement",
+    "type": "text",
+    "required": true
+   },
+   {
+    "name": "amount",
+    "type": "bigint",
+    "required": true
+   },
+   {
+    "name": "interval",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "starts_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "ends_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "expires_after",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
     "required": false
    }
   ],
@@ -400,6 +509,11 @@
     "name": "format",
     "type": "text",
     "required": true
+   },
+   {
+    "name": "chart",
+    "type": "text",
+    "required": false
    }
   ],
   "idempotency_key": false
@@ -489,6 +603,16 @@
     "required": false
    },
    {
+    "name": "starts_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
     "name": "note",
     "type": "text",
     "required": false
@@ -536,6 +660,18 @@
    {
     "name": "expires_at",
     "type": "timestamptz",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/customers/grants",
+  "fields": [
+   {
+    "name": "app_user_id",
+    "type": "text",
     "required": true
    }
   ],
@@ -755,6 +891,40 @@
  },
  {
   "method": "POST",
+  "path": "/customers/comps/revoke",
+  "fields": [
+   {
+    "name": "comp_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/credit_grants/revoke",
+  "fields": [
+   {
+    "name": "credit_grant_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
   "path": "/customers/revoke",
   "fields": [
    {
@@ -765,6 +935,23 @@
    {
     "name": "entitlement",
     "type": "text",
+    "required": true
+   },
+   {
+    "name": "reason",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/grants/revoke",
+  "fields": [
+   {
+    "name": "grant_uuid",
+    "type": "uuid",
     "required": true
    },
    {
@@ -946,6 +1133,107 @@
  },
  {
   "method": "POST",
+  "path": "/customers/comps/update",
+  "fields": [
+   {
+    "name": "comp_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "until_revoked",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/credit_grants/update",
+  "fields": [
+   {
+    "name": "credit_grant_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "amount",
+    "type": "bigint",
+    "required": false
+   },
+   {
+    "name": "mode",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "ends_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "until_revoked",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "expires_after",
+    "type": "text",
+    "required": false
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
+  "path": "/customers/grants/update",
+  "fields": [
+   {
+    "name": "grant_uuid",
+    "type": "uuid",
+    "required": true
+   },
+   {
+    "name": "expires_at",
+    "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "until_revoked",
+    "type": "bool",
+    "required": false
+   },
+   {
+    "name": "note",
+    "type": "text",
+    "required": false
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "POST",
   "path": "/customers/upsert",
   "fields": [
    {
@@ -1038,6 +1326,16 @@
    {
     "name": "expires_at",
     "type": "timestamptz",
+    "required": false
+   },
+   {
+    "name": "max_per_customer",
+    "type": "int",
+    "required": false
+   },
+   {
+    "name": "first_purchase_only",
+    "type": "bool",
     "required": false
    }
   ],

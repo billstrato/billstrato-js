@@ -45,6 +45,7 @@ describe("new event shapes", () => {
       { type: "subscription.price_change_scheduled", data: { mode: "opt_in", consent_url: "https://x", new_price: { id: "b", amount_minor: 1299, currency: "EUR" } } },
       { type: "product.entitlements_changed", data: { product: { id: "p", identifier: "pro" }, existing_owners: { policy: "keep", subscribers: 3 } } },
       { type: "subscription.action_required", data: { hosted_invoice_url: "https://pay", amount_minor: 999, currency: "EUR" } },
+      { type: "credits.expired", data: { customer: { id: "c", app_user_id: "u" }, entitlement: "coins", delta: -5, balance: 10, reason: "expired", lot_id: "l1" } },
     ];
     for (const c of cases) {
       const raw = JSON.stringify({ id: "e", ...c });
@@ -60,6 +61,10 @@ describe("new event shapes", () => {
           break;
         case "subscription.action_required":
           expect(ev.data.hosted_invoice_url).toBe("https://pay");
+          break;
+        case "credits.expired":
+          expect(ev.data.lot_id).toBe("l1");
+          expect(ev.data.delta).toBe(-5);
           break;
         default:
           throw new Error("unexpected " + ev.type);
