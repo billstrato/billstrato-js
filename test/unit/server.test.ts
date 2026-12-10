@@ -41,6 +41,22 @@ describe("server client", () => {
     expect(f.seen[0]!.body).toEqual({ app_user_id: "u", entitlement: "coins", delta: -500, idempotency_key_body: "k" });
   });
 
+  it("erase names the subscriptions it stopped", async () => {
+    const f = fakeFetch([{ body: { result: { erased: true, customer_id: "c1", renewals_stopped: [{ id: "s1", provider: "stripe" }], still_renewing: [{ id: "s2", provider: "app_store" }] } } }]);
+    const r = await new Billstrato(KEY, { fetch: f.fn }).customers.erase("u", { force: true });
+    expect(r.erased).toBe(true);
+    expect(r.renewals_stopped?.[0]?.id).toBe("s1");
+    expect(r.still_renewing?.map((s) => s.provider)).toEqual(["app_store"]);
+  });
+
+  it("customer info carries the links to receipts and invoices", async () => {
+    const links = { receipt_url: "https://pay.example/r", invoice_url: "https://pay.example/i", invoice_pdf: "" };
+    const f = fakeFetch([{ body: { result: { customer: {}, entitlements: {}, credits: {}, transactions: [{ id: "t1", ...links }], receipts: [{ id: "t1", amount_minor: 999, ...links }] } } }]);
+    const info = await new Billstrato(KEY, { fetch: f.fn }).customers.info("u");
+    expect(info.transactions?.[0]?.receipt_url).toBe("https://pay.example/r");
+    expect(info.receipts?.[0]?.invoice_url).toBe("https://pay.example/i");
+  });
+
   it("hasEntitlement is false for unknown customers", async () => {
     const f = fakeFetch([{ status: 404, body: { error: "customer not found", error_code: "billstrato.customer_not_found" } }]);
     expect(await new Billstrato(KEY, { fetch: f.fn }).customers.hasEntitlement("nobody", "pro")).toBe(false);

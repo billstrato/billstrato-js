@@ -35,6 +35,9 @@ export interface Customer extends CustomerRef {
   first_seen_at: Timestamp;
   last_seen_at: Timestamp;
   erased_at?: Timestamp | null;
+  /** What the buyer entered at a checkout. */
+  billing_country?: string;
+  tax_id?: string;
 }
 
 /** One thing the customer may use. Ask for these, never for products or prices. */
@@ -120,6 +123,10 @@ export interface Transaction {
   occurred_at: Timestamp;
   subscription_id: string | null;
   order_id: string | null;
+  /** The provider's documents for the buyer; empty when it has none. */
+  receipt_url?: string;
+  invoice_url?: string;
+  invoice_pdf?: string;
 }
 
 export type GrantStatus = "scheduled" | "active" | "expired" | "revoked" | (string & {});
@@ -214,6 +221,32 @@ export interface CreditBooking {
   grant_id?: string | null;
 }
 
+/** The provider's documents of one charge, for a "Download invoice" button. A link it does not have is empty. */
+export interface Receipt {
+  id: string;
+  provider: Provider;
+  amount_minor: number;
+  currency: string;
+  status: string;
+  occurred_at: Timestamp;
+  receipt_url: string;
+  invoice_url: string;
+  invoice_pdf: string;
+}
+
+/** A subscription of an erased customer. */
+export type ErasedSubscription = { id: string; provider: Provider };
+
+/** The outcome of a GDPR erasure. */
+export type EraseResult = {
+  erased: boolean;
+  customer_id: string;
+  /** Subscriptions that no longer renew. Missing when the customer had been erased before. */
+  renewals_stopped?: ErasedSubscription[];
+  /** Only the buyer can end these (App Store after a forced erasure). Tell them. */
+  still_renewing?: ErasedSubscription[];
+};
+
 /** Everything about one customer (server view). */
 export interface CustomerInfo {
   customer: Customer;
@@ -229,6 +262,8 @@ export interface CustomerInfo {
   credit_ledger?: CreditBooking[];
   aliases?: string[];
   provider_accounts?: { provider: Provider; external_customer_id: string }[];
+  /** Charges that have a receipt or an invoice. */
+  receipts?: Receipt[];
   generated_at: Timestamp;
 }
 
@@ -241,6 +276,8 @@ export interface ClientCustomerInfo {
   expiring_credits?: ExpiringCredit[];
   subscriptions: Subscription[];
   orders: Order[];
+  /** Charges that have a receipt or an invoice. */
+  receipts?: Receipt[];
   generated_at: Timestamp;
 }
 
@@ -352,6 +389,9 @@ export interface Checkout {
   expires_at: Timestamp;
   /** true when an identical open checkout was returned instead of a new one. */
   reused?: boolean;
+  /** VAT in total_minor, and how prices are shown. Missing on a reused checkout. */
+  tax_minor?: number;
+  tax_behavior?: "inclusive" | "exclusive";
 }
 
 export interface ManageLink {

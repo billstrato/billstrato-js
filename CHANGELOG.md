@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.1 (2026-12-10)
+
+- `customers.erase()` answers a typed `EraseResult`: `renewals_stopped` and `still_renewing` name each subscription (`id`, `provider`).
+- `receipt_url`, `invoice_url` and `invoice_pdf` on `Transaction` and `TransactionSnapshot`; `receipts` on `CustomerInfo` and `ClientCustomerInfo`; `Customer.billing_country` and `tax_id`; `Checkout.tax_minor` and `tax_behavior`.
+- Error code `discount_value_fixed`: the API refuses an upsert that would change what a known promotion code is worth.
+
 ## 0.1.0 (2026-11-26)
 
 First release.

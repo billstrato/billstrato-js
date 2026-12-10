@@ -112,6 +112,10 @@ export interface TransactionSnapshot {
   subscription_id: string | null;
   order_id: string | null;
   occurred_at: Timestamp;
+  /** The provider's documents for the buyer; empty when it has none. */
+  receipt_url?: string;
+  invoice_url?: string;
+  invoice_pdf?: string;
 }
 
 /** The payload per event family. Unknown future fields are kept, so cast with care rather than strip. */

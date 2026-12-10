@@ -12,6 +12,7 @@ import type {
   CustomerInfo,
   CustomerSession,
   EntitlementKind,
+  EraseResult,
   Grant,
   GrantStatus,
   ManageLink,
@@ -337,7 +338,7 @@ export class Customers extends Resource {
    * `active_store_subscription` while an App Store subscription renews, unless `force`.
    */
   erase(appUserId: string, opts: { force?: boolean } = {}, o?: CallOptions) {
-    return this.post<Json>("/customers/erase", { app_user_id: appUserId, force: opts.force }, o, { retrySafe: true });
+    return this.post<EraseResult>("/customers/erase", { app_user_id: appUserId, force: opts.force }, o, { retrySafe: true });
   }
 
   /** One page of customers, newest activity first. */

@@ -1,6 +1,6 @@
 {
   "name": "@billstrato/sdk",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Official Billstrato SDK: one billing layer for Stripe, PayPal, Mollie, Klarna, the App Store and Google Play. Server, browser and React entry points, zero dependencies.",
   "license": "MIT",
   "homepage": "https://billstrato.com/docs/sdks",
