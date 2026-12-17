@@ -71,6 +71,15 @@ await billstrato.catalog.products.upsert({
   entitlements: [{ identifier: "pro" }],
   prices: [{ currency: "EUR", amount_minor: 999, interval: "month", trial_days: 14 }],
 });
+// A top-up only Pro customers can buy. Everybody else gets 409 entitlement_required_to_buy at the checkout.
+await billstrato.catalog.products.upsert({
+  identifier: "coins_500",
+  name: "500 coins",
+  kind: "consumable",
+  entitlements: [{ identifier: "coins", credits: 500 }],
+  prices: [{ currency: "EUR", amount_minor: 499 }],
+  requires_entitlement: "pro",
+});
 ```
 
 ### All resources
@@ -122,7 +131,7 @@ try {
 | `PaymentRequiredError` | 402 | `insufficient_credits`, `billing_required` |
 | `PermissionError` | 403 | `dpa_required`, preset too small |
 | `NotFoundError` | 404 | `customer_not_found` |
-| `ConflictError` | 409 | `already_subscribed`, `already_owned`, `active_store_subscription` |
+| `ConflictError` | 409 | `already_subscribed`, `already_owned`, `entitlement_required_to_buy`, `active_store_subscription` |
 | `RateLimitError` | 429 | retried for you; `retryAfter` |
 | `ApiError` | 5xx | provider or Billstrato failure |
 | `ConnectionError`, `TimeoutError` | 0 | network |
@@ -189,6 +198,8 @@ await billstrato.waitForEntitlement("pro", { timeoutMs: 30_000 });
 
 await billstrato.manageSubscription(); // opens the Stripe portal, PayPal, App Store, Play or Billstrato's page
 ```
+
+Some products are only for customers who already have an entitlement (a credit top-up for Pro). `await billstrato.canBuy(pkg)` tells you before you show the button; offer the subscription when it is false.
 
 No account yet? `await billstrato.signInAnonymously()` creates an anonymous customer and remembers it in localStorage; your server later moves it into the real account with `customers.alias(anonId, userId)`.
 

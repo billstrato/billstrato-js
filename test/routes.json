@@ -1495,6 +1495,11 @@
     "name": "remove_from_lifetime",
     "type": "bool",
     "required": false
+   },
+   {
+    "name": "requires_entitlement",
+    "type": "text",
+    "required": false
    }
   ],
   "idempotency_key": true
@@ -1649,6 +1654,30 @@
  },
  {
   "method": "GET",
+  "path": "/console_analytics/payment_methods",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_analytics/top_products",
+  "fields": [
+   {
+    "name": "days",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
   "path": "/console_catalog/products",
   "fields": [
    {
@@ -1777,6 +1806,18 @@
    },
    {
     "name": "entry_offset",
+    "type": "integer",
+    "required": true
+   }
+  ],
+  "idempotency_key": false
+ },
+ {
+  "method": "GET",
+  "path": "/console_commerce/top_customers",
+  "fields": [
+   {
+    "name": "days",
     "type": "integer",
     "required": true
    }

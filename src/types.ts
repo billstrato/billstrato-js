@@ -309,7 +309,11 @@ export interface ProductEntitlementInput {
   identifier: string;
   /** Credits per purchase or billing period, only for credit entitlements. */
   credits?: number;
-  credit_policy?: "accumulate" | "reset";
+  /**
+   * What a refill does with the balance: "accumulate" (default) adds to it, "reset" starts from zero, bought
+   * top-ups included, "reset_plan" takes back only what is left of the plan's own credits.
+   */
+  credit_policy?: "accumulate" | "reset" | "reset_plan";
   /** "month" refills credits every month even on yearly plans. */
   credit_interval?: "period" | "month";
 }
@@ -330,12 +334,48 @@ export interface ProductInput {
   notify?: boolean;
   /** Also take removed entitlements from one-time buyers. Off by default. */
   remove_from_lifetime?: boolean;
+  /**
+   * Only customers who hold this entitlement may buy the product, e.g. "pro" for a credit top-up. Others get
+   * 409 `entitlement_required_to_buy` at the checkout. Omit to keep the current rule, "" to remove it.
+   */
+  requires_entitlement?: string;
 }
 
 export interface ProductResult {
   id: string;
   identifier: string;
+  /** The entitlement a buyer must hold, "" if everybody may buy. */
+  requires_entitlement?: string;
   prices: Price[];
+}
+
+/** Charges per payment method in one currency. */
+export interface PaymentMethodRevenue {
+  /** The provider's name for the method, "" if it named none. */
+  payment_method: string;
+  currency: string;
+  amount_minor: number;
+  payments: number;
+}
+
+/** One of the five products with the highest net revenue per currency. */
+export interface TopProduct {
+  /** "" for purchases no product is mapped to. */
+  product_name: string;
+  currency: string;
+  amount_minor: number;
+  payments: number;
+}
+
+/** One of the five customers with the highest net revenue per currency. */
+export interface TopCustomer {
+  app_user_id: string;
+  email: string | null;
+  currency: string;
+  amount_minor: number;
+  payments: number;
+  /** Providers they paid with, comma separated. */
+  providers: string;
 }
 
 export interface Package {
@@ -346,7 +386,16 @@ export interface Package {
   interval?: Interval | "";
   interval_count?: number;
   trial_days?: number;
-  product: { id: string; identifier: string; name: string; description: string; image_url: string; kind: ProductKind };
+  product: {
+    id: string;
+    identifier: string;
+    name: string;
+    description: string;
+    image_url: string;
+    kind: ProductKind;
+    /** The entitlement a customer must hold to buy it (see `BillstratoClient.canBuy`), "" if everybody may. */
+    requires_entitlement?: string;
+  };
   /** Product ids in the App Store and Google Play, when mapped. */
   store_ids: Partial<Record<"app_store" | "play_store", string>> | null;
 }

@@ -8,6 +8,7 @@ import type {
   ManageLink,
   PriceChange,
   Offering,
+  Package,
   Paywall,
   Platform,
   PromotionalOfferSignature,
@@ -202,6 +203,16 @@ export class BillstratoClient {
   /** The only check your app needs: `if (await billstrato.hasEntitlement("pro"))`. */
   async hasEntitlement(identifier: string, opts?: { forceRefresh?: boolean }): Promise<boolean> {
     return (await this.entitlement(identifier, opts)) !== null;
+  }
+
+  /**
+   * Whether this customer may buy a package: false when its product requires an entitlement they do not hold,
+   * e.g. a credit top-up for Pro only. Show the subscription instead. Check it before App Store and Google Play
+   * purchases too, because the stores sell without asking; Billstrato's own checkout enforces it.
+   */
+  async canBuy(pkg: Package, opts?: { forceRefresh?: boolean }): Promise<boolean> {
+    const required = pkg.product.requires_entitlement;
+    return !required || this.hasEntitlement(required, opts);
   }
 
   /** Credit balance of a credit entitlement, 0 if none. */

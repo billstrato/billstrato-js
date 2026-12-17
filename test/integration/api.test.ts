@@ -102,6 +102,48 @@ describe.skipIf(!ready)("against a real API", () => {
     expect(e.code).toBe("no_provider"); // no provider connected in this test project
   });
 
+  it("sells a top-up to Pro customers only", async () => {
+    const pack = { identifier: "coins_pro_only", name: "500 coins", kind: "consumable" as const };
+    const product = await billstrato.catalog.products.upsert({ ...pack, entitlements: [{ identifier: "coins", credits: 500 }], prices: [{ currency: "EUR", amount_minor: 499 }], requires_entitlement: "pro" });
+    expect(product.requires_entitlement).toBe("pro");
+    expect((await billstrato.catalog.products.upsert(pack)).requires_entitlement).toBe("pro"); // omitted keeps the rule
+    await billstrato.catalog.offerings.upsert({ identifier: "topup", name: "Top-up", packages: [{ identifier: "coins", price_uuid: product.prices[0]!.id }] });
+    const as = async (id: string) => new BillstratoClient({ publishableKey: env.publishable_key!, customerToken: (await billstrato.customers.createSession(id)).token, baseUrl: env.api, storage: null });
+    const buy = (c: BillstratoClient) => c.startCheckout({ priceId: product.prices[0]!.id, successUrl: "https://app.example/ok", cancelUrl: "https://app.example/no" }).catch((x) => x);
+
+    const free = await as(`free-${Date.now()}`);
+    const pkg = (await free.getOffering("topup"))!.packages[0]!;
+    expect(pkg.product.requires_entitlement).toBe("pro");
+    expect(await free.canBuy(pkg)).toBe(false);
+    expect((await buy(free)).code).toBe("entitlement_required_to_buy");
+
+    const pro = await as(user);
+    expect(await pro.canBuy(pkg)).toBe(true);
+    expect((await buy(pro)).code).toBe("no_provider"); // past the rule, only the provider is missing here
+    expect((await billstrato.catalog.products.upsert({ ...pack, requires_entitlement: "" })).requires_entitlement).toBe("");
+  });
+
+  it("lets a plan refill its credits without taking bought ones", async () => {
+    const id = `refill-${Date.now()}`;
+    const coins = async () => (await billstrato.customers.info(id)).credits.coins;
+    await billstrato.catalog.products.upsert({ identifier: "coin_plan", name: "Coin plan", kind: "subscription", entitlements: [{ identifier: "coins", credits: 100, credit_policy: "reset_plan" }], prices: [{ currency: "EUR", amount_minor: 999, interval: "month" }] });
+    await billstrato.events.simulate("subscription_started", { appUserId: id, productIdentifier: "coin_plan" });
+    await billstrato.customers.addCredits(id, "coins", 500, `topup-${id}`);
+    await billstrato.customers.consumeCredits(id, "coins", 50, `use-${id}`);
+    expect(await coins()).toBe(550);
+    await billstrato.events.simulate("renewal", { appUserId: id });
+    expect(await coins()).toBe(600);
+  });
+
+  it("reads what sells best", async () => {
+    for (const rows of [await billstrato.analytics.paymentMethods(), await billstrato.analytics.topProducts(), await billstrato.analytics.topCustomers()]) {
+      expect(rows.length).toBeGreaterThan(0);
+      expect(rows[0]!.amount_minor).toBeGreaterThan(0);
+      expect(rows[0]!.currency).toBe("EUR");
+    }
+    expect((await billstrato.analytics.topCustomers())[0]!.app_user_id).toBeTruthy();
+  });
+
   it("creates an anonymous customer from the app", async () => {
     const client = new BillstratoClient({ publishableKey: env.publishable_key!, baseUrl: env.api, storage: null });
     const c = await client.signInAnonymously({ locale: "de" });

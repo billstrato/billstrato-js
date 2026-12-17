@@ -43,7 +43,7 @@ export class PaymentRequiredError extends BillstratoError {}
 export class PermissionError extends BillstratoError {}
 /** 404: the customer, subscription or other object does not exist in this project and environment. */
 export class NotFoundError extends BillstratoError {}
-/** 409: the call conflicts with the current state, e.g. `already_subscribed`, `already_owned`. */
+/** 409: the call conflicts with the current state, e.g. `already_subscribed`, `already_owned`, `entitlement_required_to_buy`. */
 export class ConflictError extends BillstratoError {}
 /** 429: too many requests. The SDK already retried; `retryAfter` says how long to wait. */
 export class RateLimitError extends BillstratoError {}

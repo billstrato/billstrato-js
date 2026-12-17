@@ -17,11 +17,14 @@ import type {
   GrantStatus,
   ManageLink,
   Page,
+  PaymentMethodRevenue,
   ProductInput,
   ProductResult,
   ProjectContext,
   Provider,
   Timestamp,
+  TopCustomer,
+  TopProduct,
 } from "./types.js";
 import { constructEvent, verifySignature, sign, type VerifyOptions } from "./webhooks.js";
 
@@ -827,6 +830,18 @@ export class Analytics extends Resource {
   }
   providers(days = 30, o?: CallOptions) {
     return this.get<Json>("/console_analytics/providers", { days }, o);
+  }
+  /** What buyers paid with: charges per payment method and currency. */
+  paymentMethods(days = 30, o?: CallOptions) {
+    return this.get<PaymentMethodRevenue[]>("/console_analytics/payment_methods", { days }, o);
+  }
+  /** The five products with the highest net revenue per currency. */
+  topProducts(days = 30, o?: CallOptions) {
+    return this.get<TopProduct[]>("/console_analytics/top_products", { days }, o);
+  }
+  /** The five customers with the highest net revenue per currency. It names people: the key needs to read payments. */
+  topCustomers(days = 30, o?: CallOptions) {
+    return this.get<TopCustomer[]>("/console_commerce/top_customers", { days }, o);
   }
   /** Revenue, MRR, churn, trial conversion and cohorts in the reporting currency (1 to 400 days). */
   report(days = 30, o?: CallOptions) {

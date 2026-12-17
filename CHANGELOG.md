@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.1.2 (2026-12-17)
+
+- `credit_policy: "reset_plan"`: a refill takes back only what is left of the plan's own credits; top-ups the customer bought stay. `"reset"` still clears the whole balance.
+- `analytics.paymentMethods()`, `analytics.topProducts()` and `analytics.topCustomers()`.
+- Products for some customers only, e.g. credit top-ups for Pro: `requires_entitlement` on `ProductInput`, `ProductResult` and the paywall's `Package.product`; `BillstratoClient.canBuy(pkg)`. Anyone else gets `409 entitlement_required_to_buy` at the checkout.
+
 ## 0.1.1 (2026-12-10)
 
 - `customers.erase()` answers a typed `EraseResult`: `renewals_stopped` and `still_renewing` name each subscription (`id`, `provider`).

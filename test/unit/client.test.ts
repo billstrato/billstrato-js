@@ -30,6 +30,20 @@ describe("browser client", () => {
     expect(f.seen[0]!.headers["X-Billstrato-Customer"]).toBe("cst_1");
   });
 
+  it("knows which products this customer may buy", async () => {
+    const pkg = (requires?: string) => ({ identifier: "topup", price_id: "p", amount_minor: 499, currency: "EUR", product: { id: "x", identifier: "coins_500", name: "500 coins", description: "", image_url: "", kind: "consumable" as const, requires_entitlement: requires }, store_ids: null });
+    const client = (active: boolean) => {
+      const f = fakeFetch([customer(active)]);
+      return { f, c: new BillstratoClient({ publishableKey: "pk_test_x", customerToken: "cst_1", fetch: f.fn, storage: null }) };
+    };
+    const free = client(false);
+    expect(await free.c.canBuy(pkg(""))).toBe(true);
+    expect(await free.c.canBuy(pkg())).toBe(true); // an API without the field
+    expect(free.f.seen).toHaveLength(0);
+    expect(await free.c.canBuy(pkg("pro"))).toBe(false);
+    expect(await client(true).c.canBuy(pkg("pro"))).toBe(true);
+  });
+
   it("tells listeners about changes only", async () => {
     const f = fakeFetch([customer(false), customer(false), customer(true)]);
     const c = new BillstratoClient({ publishableKey: "pk_test_x", customerToken: "cst_1", fetch: f.fn, storage: null });
