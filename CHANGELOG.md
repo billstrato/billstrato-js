@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.3 (2026-12-28)
+
+- `ProjectContext.ai_clients_see_personal_data`: whether the workspace shows names, e-mail addresses and the like to its AI clients.
+
 ## 0.1.2 (2026-12-17)
 
 - `credit_policy: "reset_plan"`: a refill takes back only what is left of the plan's own credits; top-ups the customer bought stay. `"reset"` still clears the whole balance.

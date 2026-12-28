@@ -485,6 +485,8 @@ export interface ProjectContext {
   environment: Environment;
   key_preset: "full" | "commerce" | "read_only";
   project: { id: string; name: string; slug: string; kind: string; default_currency: string; country: string };
+  /** The workspace shows names, e-mail addresses and the like to its AI clients. Hide them from an AI agent of your own otherwise. */
+  ai_clients_see_personal_data?: boolean;
 }
 
 export interface Page<T> {
