@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.7 (2026-12-29)
+
+- `ProjectContext.tax`: the VAT that checkouts and receipts carry (`behavior`, `rate_bps`, `reduced_rate_bps`, `automatic`, `note_de`, `note_en`).
+
 ## 0.1.6 (2026-12-29)
 
 - Event type `subscription.price_change_reminder`: a week before an increase the customer has not answered. All price change events carry `customer`.

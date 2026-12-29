@@ -492,6 +492,21 @@ export interface ProjectContext {
   project: { id: string; name: string; slug: string; kind: string; default_currency: string; country: string };
   /** The workspace shows names, e-mail addresses and the like to its AI clients. Hide them from an AI agent of your own otherwise. */
   ai_clients_see_personal_data?: boolean;
+  /** The VAT that checkouts and receipts carry. */
+  tax?: ProjectTax;
+}
+
+export interface ProjectTax {
+  /** Prices hold the VAT, or it comes on top. */
+  behavior: "inclusive" | "exclusive";
+  /** Basis points: 1900 is 19 %. 0 charges none. */
+  rate_bps: number;
+  reduced_rate_bps: number;
+  /** Stripe Tax works out the VAT. */
+  automatic?: boolean;
+  /** The note next to a price, e.g. "inkl. MwSt." or "Endpreis". */
+  note_de: string;
+  note_en: string;
 }
 
 export interface Page<T> {
