@@ -495,7 +495,7 @@ export interface DiscountInput {
   expires_at?: Timestamp;
   /** How often one customer may use the code; open checkouts count until they expire. */
   max_per_customer?: number;
-  /** Only for customers who never paid in this project. */
+  /** Only for customers who never paid in this project. On a code for one subscription product, one-time purchases do not count. */
   first_purchase_only?: boolean;
 }
 
