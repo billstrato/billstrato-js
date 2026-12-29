@@ -22,6 +22,11 @@ export type Ownership = "purchased" | "family_shared" | (string & {});
 export interface CustomerRef {
   id: string;
   app_user_id: string;
+  /**
+   * Webhooks: other ids of the same customer, merged after the sign-in or
+   * imported. An account of yours may be named here only.
+   */
+  aliases?: string[];
 }
 
 export interface Customer extends CustomerRef {

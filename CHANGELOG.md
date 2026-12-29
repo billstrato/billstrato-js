@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.4 (2026-12-29)
+
+- Maintenance release.
+
 ## 0.1.3 (2026-12-28)
 
 - `ProjectContext.ai_clients_see_personal_data`: whether the workspace shows names, e-mail addresses and the like to its AI clients.
