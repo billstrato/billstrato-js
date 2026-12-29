@@ -31,6 +31,7 @@ export const EVENT_TYPES = [
   "subscription.action_required",
   "subscription.trial_ending",
   "subscription.price_change_scheduled",
+  "subscription.price_change_reminder",
   "subscription.price_change_pending",
   "subscription.price_change_accepted",
   "subscription.price_change_declined",
@@ -146,6 +147,8 @@ export interface EventDataMap {
   "subscription.action_required": { customer: CustomerRef; subscription?: SubscriptionSnapshot; invoice_id: string; hosted_invoice_url: string; amount_minor: number; currency: string };
   "subscription.trial_ending": { customer: CustomerRef; subscription?: SubscriptionSnapshot; trial_end: Timestamp | null };
   "subscription.price_change_scheduled": PriceChangeData & { mode: "notify" | "opt_in"; old_price: EventPrice; new_price: EventPrice; handled_by: "billstrato" | "store"; consent_url?: string };
+  /** A week before an increase nobody answered: remind the customer. */
+  "subscription.price_change_reminder": PriceChangeData & { mode: "opt_in"; old_price: EventPrice; new_price: EventPrice; handled_by: "billstrato"; consent_url: string };
   "subscription.price_change_pending": PriceChangeData;
   "subscription.price_change_accepted": PriceChangeData & { decided_by?: string };
   "subscription.price_change_declined": PriceChangeData & { decided_by?: string };
@@ -177,6 +180,7 @@ export interface EventPrice {
 }
 
 export interface PriceChangeData {
+  customer: CustomerRef;
   subscription: SubscriptionSnapshot;
   migration_id: string;
   effective_at: Timestamp;
