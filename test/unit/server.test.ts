@@ -75,6 +75,17 @@ describe("server client", () => {
     expect(new Set(keys).size).toBe(1);
   });
 
+  it("vouches for a customer only when told to", async () => {
+    const answer = { body: { result: { id: "co_1", url: "https://pay.example" } } };
+    const f = fakeFetch([answer, answer]);
+    const b = new Billstrato(KEY, { fetch: f.fn });
+    const order = { appUserId: "u", items: [{ price_uuid: "p" }], successUrl: "https://a.example/ok", cancelUrl: "https://a.example/no" };
+    await b.checkout.create({ ...order, eligibilityChecked: true });
+    await b.checkout.create(order);
+    expect(f.seen[0]!.body).toMatchObject({ eligibility_checked: true });
+    expect(f.seen[1]!.body).not.toHaveProperty("eligibility_checked");
+  });
+
   it("does not repeat calls that would do something twice", async () => {
     const f = fakeFetch([{ status: 500, body: { error: "boom" } }]);
     const b = new Billstrato(KEY, { fetch: f.fn, maxRetries: 3 });

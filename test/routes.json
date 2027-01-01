@@ -274,6 +274,11 @@
     "name": "metadata",
     "type": "jsonb",
     "required": false
+   },
+   {
+    "name": "eligibility_checked",
+    "type": "bool",
+    "required": false
    }
   ],
   "idempotency_key": true

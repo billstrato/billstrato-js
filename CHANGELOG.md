@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.1.8 (2027-01-01)
+
+- `eligibilityChecked` on `checkout.create()`: your server vouches that this customer may buy products with `requires_entitlement`, e.g. because it gave them the plan itself.
+
 ## 0.1.7 (2026-12-29)
 
 - `ProjectContext.tax`: the VAT that checkouts and receipts carry (`behavior`, `rate_bps`, `reduced_rate_bps`, `automatic`, `note_de`, `note_en`).

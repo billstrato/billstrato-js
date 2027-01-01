@@ -373,6 +373,11 @@ export interface CheckoutCreate {
   paymentMethods?: string[];
   locale?: string;
   metadata?: Record<string, unknown>;
+  /**
+   * Your server has checked itself that this customer may buy products with `requires_entitlement`, for example
+   * because it gave them the plan and Billstrato does not know about it.
+   */
+  eligibilityChecked?: boolean;
 }
 
 export class CheckoutSessions extends Resource {
@@ -390,6 +395,7 @@ export class CheckoutSessions extends Resource {
         payment_methods: p.paymentMethods,
         locale: p.locale,
         metadata: p.metadata,
+        eligibility_checked: p.eligibilityChecked,
       },
       o,
       { idem: true },
